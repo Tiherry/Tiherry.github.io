@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <title>&lt;FTL&gt; — WvW Raid Logs</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111214;
+      --panel: #191a1d;
+      --panel-raised: #202124;
+      --line: #303136;
+      --text: #eee9df;
+      --muted: #aaa59b;
+      --gold: #d3ac62;
+      --crimson: #a64c51;
+      --focus: #e8c47e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 86% 0%, rgb(118 42 46 / 16%), transparent 34rem),
+        radial-gradient(ellipse at 4% 12%, rgb(183 137 62 / 9%), transparent 31rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    a { color: inherit; }
+
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 64px;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 750;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 720;
+      letter-spacing: -0.045em;
+      line-height: 1.15;
+    }
+
+    .lede {
+      margin: 12px 0 0;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 12px;
+    }
+
+    .stat {
+      min-width: 126px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--gold);
+      border-radius: 8px;
+      background: rgb(25 26 29 / 85%);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.65rem;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+    }
+
+    .archive { padding-top: 32px; }
+
+    .archive-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.01em;
+    }
+
+    .archive-count {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) repeat(2, minmax(170px, 220px));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 650;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+    }
+
+    input::placeholder { color: #77746e; }
+
+    input:focus-visible, select:focus-visible, .report-link:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .raid-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .raid-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--crimson);
+      border-radius: 8px;
+      background: linear-gradient(110deg, rgb(32 33 36 / 96%), rgb(25 26 29 / 96%));
+      box-shadow: 0 8px 26px rgb(0 0 0 / 12%);
+    }
+
+    .raid-date {
+      margin: 0 0 4px;
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .raid-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 680;
+    }
+
+    .raid-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .commander {
+      padding: 3px 9px;
+      border: 1px solid rgb(211 172 98 / 35%);
+      border-radius: 999px;
+      background: rgb(211 172 98 / 8%);
+      color: #e2c58d;
+      font-size: 0.78rem;
+      font-weight: 650;
+    }
+
+    .separator { color: #66636a; }
+
+    .raid-notes {
+      max-width: 72ch;
+      margin: 10px 0 0;
+      color: #c1bdb4;
+      font-size: 0.88rem;
+    }
+
+    .report-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid #987743;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #d0aa61, #b68b49);
+      color: #211b12;
+      font-size: 0.85rem;
+      font-weight: 750;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: filter 120ms ease, transform 120ms ease;
+    }
+
+    .report-link:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .empty, .error {
+      padding: 28px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .error {
+      border-color: rgb(166 76 81 / 65%);
+      background: rgb(166 76 81 / 9%);
+      color: #efb6b5;
+    }
+
+    footer {
+      margin-top: 42px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: #77746e;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 620px); padding-top: 30px; }
+      .masthead { flex-direction: column; }
+      .stats { width: 100%; }
+      .stat { flex: 1; min-width: 0; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .search-field { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 480px) {
+      .raid-card { grid-template-columns: 1fr; gap: 16px; padding: 17px; }
+      .report-link { width: 100%; }
+      .filters { grid-template-columns: 1fr; }
+      .search-field { grid-column: auto; }
+      .archive-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Guild archive</p>
+        <h1>&lt;FTL&gt; — WvW Raid Logs</h1>
+        <p class="lede">Battles remembered. Reports preserved.</p>
+      </div>
+      <div class="stats" aria-label="Archive summary">
+        <div class="stat">
+          <strong id="raid-total">—</strong>
+          <span>Raids archived</span>
+        </div>
+        <div class="stat">
+          <strong id="fight-total">—</strong>
+          <span>Fights logged</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="archive" aria-labelledby="archive-title">
+      <div class="archive-heading">
+        <h2 id="archive-title">Raid archive</h2>
+        <span class="archive-count" id="result-count" aria-live="polite"></span>
+      </div>
+      <form class="filters" role="search" onsubmit="return false">
+        <div class="field search-field">
+          <label for="search">Search raids</label>
+          <input id="search" type="search" placeholder="Search title, notes, or commander" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="commander-filter">Commander</label>
+          <select id="commander-filter">
+            <option value="">All commanders</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="month-filter">Month</label>
+          <select id="month-filter">
+            <option value="">All months</option>
+          </select>
+        </div>
+      </form>
+      <div id="status" role="status" aria-live="polite"></div>
+      <div class="raid-list" id="raid-list"></div>
+    </section>
+
+    <footer>Private guild archive · The mists keep no score, so we do.</footer>
+  </main>
+
+  <script>
+    const raidList = document.getElementById("raid-list");
+    const status = document.getElementById("status");
+    const searchInput = document.getElementById("search");
+    const commanderFilter = document.getElementById("commander-filter");
+    const monthFilter = document.getElementById("month-filter");
+    const resultCount = document.getElementById("result-count");
+    let raids = [];
+
+    function safeText(value, fallback = "") {
+      return typeof value === "string" ? value.trim() : fallback;
+    }
+
+    function safeReportUrl(value) {
+      if (typeof value !== "string" || !value.startsWith("reports/") ||
+          value.includes("\\") || value.split("/").includes("..")) return null;
+      const url = new URL(value, document.baseURI);
+      return url.origin === location.origin && url.pathname.startsWith(new URL("reports/", document.baseURI).pathname)
+        ? value
+        : null;
+    }
+
+    function normalizeRaid(raid) {
+      if (!raid || typeof raid !== "object" || Array.isArray(raid) ||
+          typeof raid.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raid.date) ||
+          !Number.isFinite(Date.parse(`${raid.date}T00:00:00Z`))) return null;
+      const reportUrl = safeReportUrl(raid.reportUrl);
+      if (!reportUrl) return null;
+      return {
+        id: safeText(raid.id, raid.date),
+        date: raid.date,
+        title: safeText(raid.title, "Untitled raid"),
+        commander: safeText(raid.commander, "Unknown") || "Unknown",
+        fightCount: Number.isInteger(raid.fightCount) && raid.fightCount >= 0 ? raid.fightCount : 0,
+        notes: safeText(raid.notes),
+        reportUrl
+      };
+    }
+
+    function formatDate(date) {
+      return new Intl.DateTimeFormat(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+      }).format(new Date(`${date}T00:00:00Z`));
+    }
+
+    function monthLabel(month) {
+      return new Intl.DateTimeFormat(undefined, {
+        year: "numeric",
+        month: "long",
+        timeZone: "UTC"
+      }).format(new Date(`${month}-01T00:00:00Z`));
+    }
+
+    function addOption(select, value, label) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.append(option);
+    }
+
+    function populateFilters() {
+      [...new Set(raids.map(raid => raid.commander))].sort((a, b) => a.localeCompare(b))
+        .forEach(commander => addOption(commanderFilter, commander, commander));
+      [...new Set(raids.map(raid => raid.date.slice(0, 7)))].sort().reverse()
+        .forEach(month => addOption(monthFilter, month, monthLabel(month)));
+    }
+
+    function createRaidCard(raid) {
+      const article = document.createElement("article");
+      article.className = "raid-card";
+
+      const details = document.createElement("div");
+      const date = document.createElement("p");
+      date.className = "raid-date";
+      date.textContent = formatDate(raid.date);
+      const title = document.createElement("h3");
+      title.className = "raid-title";
+      title.textContent = raid.title;
+      const meta = document.createElement("div");
+      meta.className = "raid-meta";
+      const commander = document.createElement("span");
+      commander.className = "commander";
+      commander.textContent = raid.commander;
+      const divider = document.createElement("span");
+      divider.className = "separator";
+      divider.setAttribute("aria-hidden", "true");
+      divider.textContent = "·";
+      const fights = document.createElement("span");
+      fights.textContent = `${raid.fightCount} ${raid.fightCount === 1 ? "fight" : "fights"}`;
+      meta.append(commander, divider, fights);
+      details.append(date, title, meta);
+
+      if (raid.notes) {
+        const notes = document.createElement("p");
+        notes.className = "raid-notes";
+        notes.textContent = raid.notes;
+        details.append(notes);
+      }
+
+      const link = document.createElement("a");
+      link.className = "report-link";
+      link.href = raid.reportUrl;
+      link.textContent = "Open report";
+      link.setAttribute("aria-label", `Open report for ${raid.title}, ${formatDate(raid.date)}`);
+      article.append(details, link);
+      return article;
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const commander = commanderFilter.value;
+      const month = monthFilter.value;
+      const filtered = raids.filter(raid => {
+        const searchable = `${raid.title} ${raid.commander} ${raid.notes} ${raid.date}`.toLocaleLowerCase();
+        return (!query || searchable.includes(query)) &&
+          (!commander || raid.commander === commander) &&
+          (!month || raid.date.startsWith(month));
+      });
+
+      raidList.replaceChildren(...filtered.map(createRaidCard));
+      resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "raid" : "raids"}`;
+      status.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = raids.length ? "No raids match those filters." : "No raid reports have been added yet.";
+        status.append(empty);
+      }
+    }
+
+    async function loadRaids() {
+      try {
+        const response = await fetch("raids.json", { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error(`Archive request failed (${response.status}).`);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("Raid archive data must be a JSON array.");
+        raids = data.map(normalizeRaid).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date));
+        if (raids.length !== data.length) throw new Error("Some raid entries are invalid or have unsafe report links.");
+
+        document.getElementById("raid-total").textContent = String(raids.length);
+        document.getElementById("fight-total").textContent = String(raids.reduce((sum, raid) => sum + raid.fightCount, 0));
+        populateFilters();
+        render();
+      } catch (error) {
+        document.getElementById("raid-total").textContent = "—";
+        document.getElementById("fight-total").textContent = "—";
+        resultCount.textContent = "";
+        const message = document.createElement("p");
+        message.className = "error";
+        message.textContent = `Unable to load the raid archive. ${error.message}`;
+        status.replaceChildren(message);
+      }
+    }
+
+    searchInput.addEventListener("input", render);
+    commanderFilter.addEventListener("change", render);
+    monthFilter.addEventListener("change", render);
+    loadRaids();
+  </script>
+</body>
+</html>

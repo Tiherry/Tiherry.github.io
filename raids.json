@@ -1,0 +1,11 @@
+[
+  {
+    "id": "test-raid",
+    "date": "2026-12-28",
+    "title": "Edge of the Mists WvW Raid",
+    "commander": "Unknown",
+    "fightCount": 3,
+    "notes": "Three detailed WvW kill logs; commander not identified in the source report.",
+    "reportUrl": "reports/test-raid.html"
+  }
+]
