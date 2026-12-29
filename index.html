@@ -124,7 +124,8 @@
 
     .filters {
       display: grid;
-      grid-template-columns: minmax(220px, 1fr) repeat(2, minmax(170px, 220px));
+      grid-template-columns: minmax(170px, 220px);
+      justify-content: end;
       gap: 12px;
       margin-bottom: 22px;
     }
@@ -267,15 +268,11 @@
       .masthead { flex-direction: column; }
       .stats { width: 100%; }
       .stat { flex: 1; min-width: 0; }
-      .filters { grid-template-columns: 1fr 1fr; }
-      .search-field { grid-column: 1 / -1; }
     }
 
     @media (max-width: 480px) {
       .raid-card { grid-template-columns: 1fr; gap: 16px; padding: 17px; }
       .report-link { width: 100%; }
-      .filters { grid-template-columns: 1fr; }
-      .search-field { grid-column: auto; }
       .archive-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
     }
   </style>
@@ -303,24 +300,14 @@
         <h2 id="archive-title">Raid archive</h2>
         <span class="archive-count" id="result-count" aria-live="polite"></span>
       </div>
-      <form class="filters" role="search" onsubmit="return false">
-        <div class="field search-field">
-          <label for="search">Search raids</label>
-          <input id="search" type="search" placeholder="Search title, notes, or commander" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="commander-filter">Commander</label>
-          <select id="commander-filter">
-            <option value="">All commanders</option>
-          </select>
-        </div>
+      <div class="filters">
         <div class="field">
           <label for="month-filter">Month</label>
           <select id="month-filter">
             <option value="">All months</option>
           </select>
         </div>
-      </form>
+      </div>
       <div id="status" role="status" aria-live="polite"></div>
       <div class="raid-list" id="raid-list"></div>
     </section>
@@ -331,8 +318,6 @@
   <script>
     const raidList = document.getElementById("raid-list");
     const status = document.getElementById("status");
-    const searchInput = document.getElementById("search");
-    const commanderFilter = document.getElementById("commander-filter");
     const monthFilter = document.getElementById("month-filter");
     const resultCount = document.getElementById("result-count");
     let raids = [];
@@ -391,9 +376,7 @@
       select.append(option);
     }
 
-    function populateFilters() {
-      [...new Set(raids.map(raid => raid.commander))].sort((a, b) => a.localeCompare(b))
-        .forEach(commander => addOption(commanderFilter, commander, commander));
+    function populateMonthFilter() {
       [...new Set(raids.map(raid => raid.date.slice(0, 7)))].sort().reverse()
         .forEach(month => addOption(monthFilter, month, monthLabel(month)));
     }
@@ -440,15 +423,8 @@
     }
 
     function render() {
-      const query = searchInput.value.trim().toLocaleLowerCase();
-      const commander = commanderFilter.value;
       const month = monthFilter.value;
-      const filtered = raids.filter(raid => {
-        const searchable = `${raid.title} ${raid.commander} ${raid.notes} ${raid.date}`.toLocaleLowerCase();
-        return (!query || searchable.includes(query)) &&
-          (!commander || raid.commander === commander) &&
-          (!month || raid.date.startsWith(month));
-      });
+      const filtered = raids.filter(raid => !month || raid.date.startsWith(month));
 
       raidList.replaceChildren(...filtered.map(createRaidCard));
       resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "raid" : "raids"}`;
@@ -472,7 +448,7 @@
 
         document.getElementById("raid-total").textContent = String(raids.length);
         document.getElementById("fight-total").textContent = String(raids.reduce((sum, raid) => sum + raid.fightCount, 0));
-        populateFilters();
+        populateMonthFilter();
         render();
       } catch (error) {
         document.getElementById("raid-total").textContent = "—";
@@ -485,8 +461,6 @@
       }
     }
 
-    searchInput.addEventListener("input", render);
-    commanderFilter.addEventListener("change", render);
     monthFilter.addEventListener("change", render);
     loadRaids();
   </script>
