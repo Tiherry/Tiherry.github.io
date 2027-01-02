@@ -1,5 +1,17 @@
 [
     {
+        "id":  "2027-01-01-wvw-raid",
+        "date":  "2027-01-01",
+        "title":  "WvW Raid",
+        "commander":  "Commander",
+        "fightCount":  28,
+        "notes":  "KOIN Reset",
+        "reportUrl":  "reports/wvw-raid.html",
+        "tiddlerPrefixes":  [
+                                "2027-01-02-00:48:55"
+                            ]
+    },
+    {
         "id":  "wvw-raid",
         "date":  "2026-12-28",
         "title":  "WvW Raid",
